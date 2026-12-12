@@ -1,0 +1,39 @@
+{% from "_ico.html" import ico, logo %}<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#143d3a">
+<title>{% block titulo %}{% endblock %}Centro de Salud San Gabriel</title>
+<link rel="preload" href="{{ url_for('static', filename='fonts/figtree-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% include "_sprite.html" %}
+{% block cuerpo %}
+{% set nav = [('pacientes','users','Pacientes'),('citas','calendar','Citas'),('atenciones','clipboard','Atenciones'),('medicos','steth','Médicos'),('especialidades','layers','Especialidades')] %}
+<aside class="side">
+  <a class="marca" href="{{ url_for('inicio') }}">{{ logo() }}<span><b>San Gabriel</b><small>Centro de Salud</small></span></a>
+  <nav class="menu" aria-label="Principal">
+    <a href="{{ url_for('inicio') }}" {% if request.path == '/' %}aria-current="page"{% endif %}>{{ ico('home') }}Inicio</a>
+    {% for clave, icono, texto in nav %}
+    <a href="{{ url_for('listar', nombre=clave) }}" {% if request.path.startswith('/' ~ clave) %}aria-current="page"{% endif %}>{{ ico(icono) }}{{ texto }}</a>
+    {% endfor %}
+  </nav>
+  <div class="yo">
+    <span class="ini" aria-hidden="true">{{ usuario[:1] }}</span>
+    <div><b>{{ usuario }}</b><small>{{ rol|capitalize }}</small></div>
+    <form class="salir" method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button title="Cerrar sesión" aria-label="Cerrar sesión">{{ ico('logout') }}</button>
+    </form>
+  </div>
+</aside>
+<main>
+  {% include "_avisos.html" %}
+  {% block contenido %}{% endblock %}
+</main>
+{% endblock %}
+</body>
+</html>

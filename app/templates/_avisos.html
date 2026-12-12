@@ -1,0 +1,8 @@
+{% set mensajes = get_flashed_messages(with_categories=true) %}
+{% if mensajes %}
+<div class="avisos" role="status">
+  {% for cat, m in mensajes %}
+  <div class="aviso{{ ' error' if cat == 'error' }}"><svg class="ico" aria-hidden="true"><use href="#i-{{ 'alert' if cat == 'error' else 'check' }}"/></svg><span>{{ m }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}

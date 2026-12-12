@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_ico.html" import ico %}
+{% block titulo %}{{ cfg.titulo }} · {% endblock %}
+{% block contenido %}
+<div class="cab">
+  <h1>{{ cfg.titulo }}</h1>
+  {% if puede_editar %}<a class="btn" href="{{ url_for('formulario', nombre=nombre) }}">{{ ico('plus') }}{{ cfg.alta }}</a>{% endif %}
+</div>
+<form method="get" class="buscar" role="search" style="margin-bottom:1rem">
+  <div class="campo-busca">{{ ico('search') }}<input type="search" name="q" value="{{ q }}" placeholder="Buscar en {{ cfg.titulo|lower }}" aria-label="Buscar"></div>
+  <button class="btn sec">Buscar</button>
+</form>
+<div class="tabla">
+  {% if filas %}
+  <table>
+    <thead><tr>{% for k in filas[0] if k != 'id' %}<th>{{ k|replace('_', ' ') }}</th>{% endfor %}<th></th></tr></thead>
+    <tbody>
+    {% for f in filas %}
+    <tr>
+      {% for k, v in f.items() if k != 'id' %}<td>
+        {%- if k == 'estado' %}<span class="chip {{ v }}">{{ v|capitalize }}</span>
+        {%- elif v is true %}<span class="chip si">Sí</span>
+        {%- elif v is false %}<span class="chip">No</span>
+        {%- else %}{{ v if v is not none else '' }}{% endif -%}
+      </td>{% endfor %}
+      <td class="acc">
+        {% if nombre == 'pacientes' %}<a class="mini" href="{{ url_for('historial', reg_id=f.id) }}">{{ ico('history') }}Historial</a>{% endif %}
+        {% if nombre == 'atenciones' and f.adjunto %}<a class="mini" href="{{ url_for('descargar', reg_id=f.id) }}">{{ ico('clip') }}Archivo</a>{% endif %}
+        {% if puede_editar %}<a class="mini" href="{{ url_for('formulario', nombre=nombre, reg_id=f.id) }}">{{ ico('pencil') }}Editar</a>{% endif %}
+        {% if rol == 'admin' %}
+        <form method="post" action="{{ url_for('eliminar', nombre=nombre, reg_id=f.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="mini peligro" data-borrar>{{ ico('trash') }}<span class="t">Eliminar</span></button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% elif q %}
+  <div class="vacio"><b>Sin resultados para «{{ q }}»</b>Prueba con otro nombre, apellido o DNI.</div>
+  {% else %}
+  <div class="vacio"><b>Aún no hay registros</b>{% if puede_editar %}Empieza con «{{ cfg.alta }}».{% else %}Cuando se registren aparecerán aquí.{% endif %}</div>
+  {% endif %}
+</div>
+{% endblock %}

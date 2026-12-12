@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_ico.html" import ico %}
+{% block titulo %}Historial · {{ paciente.apellidos }} · {% endblock %}
+{% block contenido %}
+<a class="mini" href="{{ url_for('listar', nombre='pacientes') }}" style="margin-left:-.5rem">{{ ico('arrow') }}Pacientes</a>
+<div class="cab" style="margin-top:.5rem">
+  <div>
+    <h1>{{ paciente.nombres }} {{ paciente.apellidos }}</h1>
+    <div class="ficha">
+      <span>DNI <b>{{ paciente.dni }}</b></span>
+      <span><b>{{ paciente.edad }}</b> años</span>
+      <span>Nacimiento <b>{{ paciente.fecha_nac }}</b></span>
+      <span>Teléfono <b>{{ paciente.telefono or '—' }}</b></span>
+    </div>
+  </div>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+    {% if rol in entidades.citas.editan %}<a class="btn sec" href="{{ url_for('formulario', nombre='citas') }}">{{ ico('calendar') }}Nueva cita</a>{% endif %}
+    {% if rol in entidades.atenciones.editan %}<a class="btn" href="{{ url_for('formulario', nombre='atenciones') }}">{{ ico('plus') }}Nueva atención</a>{% endif %}
+  </div>
+</div>
+
+<h2 style="margin-top:1.5rem">Atenciones</h2>
+{% if atenciones %}
+<ol class="linea">
+  {% for a in atenciones %}
+  <li class="atencion">
+    <time>{{ a.fecha }}</time>
+    <div>
+      <h3>{{ a.diagnostico }}</h3>
+      <p class="quien">{{ a.medico }} · {{ a.especialidad }}</p>
+      {% if a.observaciones %}<p>{{ a.observaciones }}</p>{% endif %}
+      {% if a.archivo_key %}<a class="adjunto" href="{{ url_for('descargar', reg_id=a.id) }}">{{ ico('clip') }}Ver adjunto</a>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<div class="tabla"><div class="vacio"><b>Sin atenciones</b>Este paciente aún no tiene atenciones registradas.</div></div>
+{% endif %}
+
+<h2>Citas</h2>
+<div class="tabla">
+  {% if citas %}
+  <table>
+    <thead><tr><th>Fecha</th><th>Médico</th><th>Estado</th><th>Motivo</th></tr></thead>
+    <tbody>
+    {% for c in citas %}<tr><td>{{ c.fecha_hora }}</td><td>{{ c.medico }}</td><td><span class="chip {{ c.estado }}">{{ c.estado|capitalize }}</span></td><td>{{ c.motivo or '' }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="vacio"><b>Sin citas</b>No hay citas para este paciente.</div>
+  {% endif %}
+</div>
+{% endblock %}

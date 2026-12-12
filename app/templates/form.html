@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_ico.html" import ico %}
+{% block titulo %}{{ ('Editar ' ~ cfg.uno) if editando else cfg.alta }} · {% endblock %}
+{% block contenido %}
+<div class="cab">
+  <div>
+    <h1>{{ ('Editar ' ~ cfg.uno) if editando else cfg.alta }}</h1>
+    <p>Los campos con * son obligatorios.</p>
+  </div>
+</div>
+<form method="post" enctype="multipart/form-data" class="panel" style="max-width:42rem">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="rejilla">
+    {% for c in campos %}
+    <div class="{{ 'ancho' if c.tipo == 'textarea' }}">
+      <label for="f-{{ c.col }}">{{ c.label }}{% if c.req %} *{% endif %}</label>
+      {% if c.tipo == 'select' %}
+      <select id="f-{{ c.col }}" name="{{ c.col }}" {{ 'required' if c.req }}>
+        <option value="">Seleccionar…</option>
+        {% for v, t in c.opciones %}<option value="{{ v }}" {{ 'selected' if valores.get(c.col)|string == v|string }}>{{ t }}</option>{% endfor %}
+      </select>
+      {% elif c.tipo == 'textarea' %}
+      <textarea id="f-{{ c.col }}" name="{{ c.col }}" rows="4">{{ valores.get(c.col) or '' }}</textarea>
+      {% else %}
+      <input id="f-{{ c.col }}" type="{{ c.tipo }}" name="{{ c.col }}" value="{{ valores.get(c.col) or '' }}" {{ 'required' if c.req }}>
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% if cfg.archivo %}
+    <div class="ancho">
+      <label for="f-archivo">Adjunto (PDF, PNG o JPG, máx. 5 MB)</label>
+      <input id="f-archivo" type="file" name="archivo" accept=".pdf,.png,.jpg,.jpeg">
+    </div>
+    {% endif %}
+  </div>
+  <div class="acciones">
+    <button class="btn" data-envio>Guardar</button>
+    <a class="btn sec" href="{{ url_for('listar', nombre=nombre) }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

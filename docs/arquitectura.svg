@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" font-family="'Segoe UI', Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Arquitectura en AWS del Centro de Salud San Gabriel</title>
+  <desc id="d">El personal accede por Internet Gateway a una instancia EC2 con la aplicación en Docker. La EC2 consulta una base RDS PostgreSQL en una subred privada y guarda archivos en S3. IAM, Parameter Store, CloudWatch y Budgets completan la solución.</desc>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#232F3E"/></marker>
+    <style>
+      .h{fill:#161E2D;font-weight:700}
+      .g{fill:#5B6675;font-size:14.5px}
+      .lab{fill:#232F3E;font-size:15px;font-weight:600}
+      .card{fill:#fff;stroke:#D5DBDB;stroke-width:1.2}
+      .ln{stroke:#232F3E;stroke-width:2;fill:none}
+    </style>
+
+    <symbol id="ic-ec2" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#ED7100"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="14" width="20" height="20" rx="2"/><rect x="20" y="20" width="8" height="8"/><path d="M19 9v5M24 9v5M29 9v5M19 34v5M24 34v5M29 34v5M9 19h5M9 24h5M9 29h5M34 19h5M34 24h5M34 29h5"/></g></symbol>
+    <symbol id="ic-rds" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#3B48CC"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="14" rx="10" ry="4"/><path d="M14 14v20a10 4 0 0 0 20 0V14"/><path d="M14 24a10 4 0 0 0 20 0"/></g></symbol>
+    <symbol id="ic-s3" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#7AA116"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="15" rx="11" ry="4"/><path d="M13 15l3 20q8 4 16 0l3-20"/></g></symbol>
+    <symbol id="ic-iam" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#DD344C"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 10l12 5v9c0 7-6 12-12 14-6-2-12-7-12-14v-9z"/><path d="M19 24l4 4 7-8"/></g></symbol>
+    <symbol id="ic-ssm" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#E7157B"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 16h24M12 24h24M12 32h24"/><circle cx="18" cy="16" r="3" fill="#E7157B"/><circle cx="30" cy="24" r="3" fill="#E7157B"/><circle cx="21" cy="32" r="3" fill="#E7157B"/></g></symbol>
+    <symbol id="ic-cw" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#E7157B"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 12v23h23"/><path d="M17 29l6-7 5 4 6-10"/></g></symbol>
+    <symbol id="ic-bud" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#232F3E"/><circle cx="24" cy="24" r="11" fill="none" stroke="#fff" stroke-width="2.4"/><text x="24" y="30" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="Arial">$</text></symbol>
+    <symbol id="ic-igw" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#8C4FFF"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="24" cy="24" r="11"/><ellipse cx="24" cy="24" rx="5" ry="11"/><path d="M13 24h22"/></g></symbol>
+    <symbol id="ic-user" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#232F3E"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="24" cy="18" r="6"/><path d="M13 37c0-9 22-9 22 0"/></g></symbol>
+    <symbol id="ic-alb" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#8C4FFF"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="13" cy="24" r="3"/><circle cx="35" cy="13" r="3"/><circle cx="35" cy="24" r="3"/><circle cx="35" cy="35" r="3"/><path d="M16 24l16-10M16 24h16M16 24l16 10"/></g></symbol>
+    <symbol id="ic-acm" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#DD344C"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="22" width="18" height="13" rx="2"/><path d="M19 22v-4a5 5 0 0 1 10 0v4"/></g></symbol>
+  </defs>
+
+  <rect width="1280" height="800" fill="#fff"/>
+
+  <!-- Encabezado -->
+  <text x="40" y="46" class="h" font-size="26">Centro de Salud San Gabriel</text>
+  <text x="40" y="68" class="g" font-size="16">Arquitectura de la solución en AWS · región us-east-1 (Norte de Virginia)</text>
+
+  <!-- Usuarios -->
+  <use href="#ic-user" x="36" y="256" width="56" height="56"/>
+  <text x="64" y="334" text-anchor="middle" class="lab">Personal</text>
+  <text x="64" y="350" text-anchor="middle" class="g">Navegador web</text>
+
+  <!-- Nube AWS -->
+  <rect x="185" y="88" width="1065" height="610" rx="10" fill="#fff" stroke="#232F3E" stroke-width="1.6"/>
+  <text x="205" y="112" class="h" font-size="17">AWS Cloud</text>
+
+  <!-- VPC -->
+  <rect x="215" y="128" width="660" height="552" rx="8" fill="#F8FCF7" stroke="#248814" stroke-width="1.6"/>
+  <text x="235" y="150" class="h" font-size="13" fill="#248814" style="fill:#1D6B10">VPC · 10.0.0.0/16</text>
+
+  <!-- Subred pública -->
+  <rect x="265" y="170" width="590" height="230" rx="6" fill="#EEF6EB" stroke="#7AA116" stroke-width="1.4"/>
+  <text x="283" y="193" class="lab">Subred pública · 10.0.1.0/24 · zona us-east-1a</text>
+
+  <rect x="305" y="214" width="350" height="140" rx="8" class="card"/>
+  <use href="#ic-ec2" x="323" y="232" width="44" height="44"/>
+  <text x="380" y="250" class="h" font-size="17">Amazon EC2</text>
+  <text x="380" y="267" class="g">t3.micro · Amazon Linux 2023</text>
+  <text x="323" y="296" class="g">Aplicación Flask + Gunicorn en Docker</text>
+  <text x="323" y="314" class="g">Firewall: solo HTTP 80, sin SSH</text>
+  <text x="323" y="332" class="g">Imagen propia (AMI) para recuperación</text>
+
+  <!-- Subred privada A -->
+  <rect x="265" y="440" width="330" height="225" rx="6" fill="#EAF3F9" stroke="#147EBA" stroke-width="1.4"/>
+  <text x="283" y="463" class="lab">Subred privada A · 10.0.11.0/24</text>
+  <rect x="285" y="482" width="290" height="163" rx="8" class="card"/>
+  <use href="#ic-rds" x="303" y="500" width="44" height="44"/>
+  <text x="358" y="518" class="h" font-size="17">Amazon RDS</text>
+  <text x="358" y="535" class="g">PostgreSQL 17 · db.t3.micro</text>
+  <text x="303" y="565" class="g">Sin acceso público · cifrada</text>
+  <text x="303" y="583" class="g">Respaldos automáticos de 7 días</text>
+  <text x="303" y="601" class="g">5432 solo desde el firewall web</text>
+  <text x="303" y="619" class="g">Snapshot con restauración probada</text>
+
+  <!-- Subred privada B -->
+  <rect x="615" y="440" width="240" height="225" rx="6" fill="#F4F8FB" stroke="#147EBA" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="633" y="463" class="lab">Subred privada B · 10.0.12.0/24</text>
+  <text x="735" y="548" text-anchor="middle" class="g">Reservada para RDS Multi-AZ</text>
+  <text x="735" y="570" text-anchor="middle" class="g">(RDS exige 2 zonas)</text>
+
+  <!-- Internet Gateway -->
+  <use href="#ic-igw" x="213" y="262" width="44" height="44"/>
+  <rect x="196" y="310" width="78" height="40" fill="#fff"/>
+  <text x="235" y="324" text-anchor="middle" class="g" font-size="14">Internet</text>
+  <text x="235" y="337" text-anchor="middle" class="g" font-size="14">Gateway</text>
+
+  <!-- Servicios fuera de la VPC -->
+  <rect x="900" y="130" width="330" height="92" rx="8" class="card"/>
+  <use href="#ic-iam" x="916" y="154" width="44" height="44"/>
+  <text x="972" y="168" class="h" font-size="17">AWS IAM</text>
+  <text x="972" y="187" class="g">Rol de mínimo privilegio</text>
+  <text x="972" y="204" class="g">Sin claves en el código</text>
+
+  <rect x="900" y="238" width="330" height="92" rx="8" class="card"/>
+  <use href="#ic-s3" x="916" y="262" width="44" height="44"/>
+  <text x="972" y="276" class="h" font-size="17">Amazon S3</text>
+  <text x="972" y="295" class="g">Adjuntos y respaldos</text>
+  <text x="972" y="312" class="g">Privado, cifrado, con versiones</text>
+
+  <rect x="900" y="346" width="330" height="92" rx="8" class="card"/>
+  <use href="#ic-ssm" x="916" y="370" width="44" height="44"/>
+  <text x="972" y="384" class="h" font-size="17">Systems Manager</text>
+  <text x="972" y="403" class="g">Parameter Store: claves</text>
+  <text x="972" y="420" class="g">Acceso sin abrir SSH</text>
+
+  <rect x="900" y="454" width="330" height="92" rx="8" class="card"/>
+  <use href="#ic-cw" x="916" y="478" width="44" height="44"/>
+  <text x="972" y="492" class="h" font-size="17">Amazon CloudWatch</text>
+  <text x="972" y="511" class="g">Métricas y alarmas</text>
+  <text x="972" y="528" class="g">Aviso por correo (SNS)</text>
+
+  <rect x="900" y="562" width="330" height="92" rx="8" class="card"/>
+  <use href="#ic-bud" x="916" y="586" width="44" height="44"/>
+  <text x="972" y="600" class="h" font-size="17">AWS Budgets</text>
+  <text x="972" y="619" class="g">Presupuesto de 1 USD al mes</text>
+  <text x="972" y="636" class="g">Alerta al superar el 80 %</text>
+
+  <!-- Conexiones -->
+  <path d="M92 284H211" class="ln" marker-end="url(#f)"/>
+  <text x="152" y="256" text-anchor="middle" class="lab">HTTPS</text>
+  <text x="152" y="273" text-anchor="middle" class="g" font-size="12.5">salud.odrena.dev</text>
+  <path d="M257 284H303" class="ln" marker-end="url(#f)"/>
+  <path d="M520 354V480" class="ln" marker-end="url(#f)"/>
+  <text x="532" y="424" class="lab">PostgreSQL · 5432</text>
+  <path d="M655 284H898" class="ln" marker-end="url(#f)"/>
+  <text x="777" y="274" text-anchor="middle" class="lab">HTTPS · rol IAM</text>
+
+  <!-- Evolución propuesta -->
+  <rect x="40" y="712" width="1210" height="72" rx="8" fill="#F5F7F8" stroke="#9AA5B1" stroke-dasharray="6 4"/>
+  <text x="58" y="734" class="lab">Evolución propuesta (no implementada en el laboratorio)</text>
+  <use href="#ic-alb" x="58" y="741" width="34" height="34"/>
+  <text x="102" y="756" class="h" font-size="16">Load Balancer + Auto Scaling</text>
+  <text x="102" y="771" class="g" font-size="14">Reparte el tráfico entre varias EC2</text>
+  <use href="#ic-rds" x="458" y="741" width="34" height="34"/>
+  <text x="502" y="756" class="h" font-size="16">RDS Multi-AZ</text>
+  <text x="502" y="771" class="g" font-size="14">Réplica en espera en otra zona</text>
+  <use href="#ic-acm" x="858" y="741" width="34" height="34"/>
+  <text x="902" y="756" class="h" font-size="16">HTTPS con ACM</text>
+  <text x="902" y="771" class="g" font-size="14">Certificado y dominio propio</text>
+</svg>

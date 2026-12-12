@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_ico.html" import logo %}
+{% block titulo %}Ingresar · {% endblock %}
+{% block bodyclass %}solo{% endblock %}
+{% block cuerpo %}
+<div class="ingreso">
+  <section class="lado">
+    {{ logo('logo') }}
+    <div>
+      <h1>Centro de Salud San Gabriel</h1>
+      <p>Pacientes, citas y atenciones en un solo lugar.</p>
+    </div>
+    <p style="margin:0;font-size:.8125rem">Acceso solo para personal autorizado.</p>
+  </section>
+  <section class="form">
+    <form method="post" data-envio-form>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <h2 style="margin:0">Ingresar al sistema</h2>
+      {% include "_avisos.html" %}
+      <div><label for="usuario">Usuario</label><input id="usuario" name="usuario" autocomplete="username" required autofocus></div>
+      <div><label for="clave">Clave</label><input id="clave" name="clave" type="password" autocomplete="current-password" required></div>
+      <button class="btn" data-envio>Ingresar</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

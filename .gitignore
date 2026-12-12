@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+dist/
+.pytest_cache/
+tools/
+docs/informe.md
+docs/guion-video.md
+docs/preguntas-defensa.md
+video/

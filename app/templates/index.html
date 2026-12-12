@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_ico.html" import ico %}
+{% block titulo %}Inicio · {% endblock %}
+{% block contenido %}
+<div class="cab saludo">
+  <div>
+    <h1>Hola, {{ usuario }}</h1>
+    <p class="resumen"><b>{{ conteos.pacientes }}</b> pacientes · <b>{{ conteos.citas }}</b> citas programadas · <b>{{ conteos.atenciones }}</b> atenciones registradas</p>
+  </div>
+</div>
+<div class="inicio">
+  <section>
+    <h2 style="margin-top:0">Próximas citas</h2>
+    <div class="tabla">
+      {% if proximas %}
+      <table>
+        <thead><tr><th>Fecha</th><th>Paciente</th><th>Médico</th><th>Motivo</th></tr></thead>
+        <tbody>
+        {% for c in proximas %}
+        <tr><td>{{ c.fecha }}</td>
+            <td><a href="{{ url_for('historial', reg_id=c.paciente_id) }}">{{ c.paciente }}</a></td>
+            <td>{{ c.medico }}</td><td>{{ c.motivo or '' }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="vacio"><b>No hay citas próximas</b>Cuando programes una aparecerá aquí.</div>
+      {% endif %}
+    </div>
+  </section>
+  <aside class="atajos">
+    <h2 style="margin-top:0">Accesos rápidos</h2>
+    {% if rol in entidades.pacientes.editan %}<a class="btn sec" href="{{ url_for('formulario', nombre='pacientes') }}">{{ ico('plus') }}Nuevo paciente</a>{% endif %}
+    {% if rol in entidades.citas.editan %}<a class="btn sec" href="{{ url_for('formulario', nombre='citas') }}">{{ ico('calendar') }}Nueva cita</a>{% endif %}
+    {% if rol in entidades.atenciones.editan %}<a class="btn sec" href="{{ url_for('formulario', nombre='atenciones') }}">{{ ico('clipboard') }}Nueva atención</a>{% endif %}
+    <a class="btn sec" href="{{ url_for('listar', nombre='pacientes') }}">{{ ico('search') }}Buscar paciente</a>
+  </aside>
+</div>
+{% endblock %}
